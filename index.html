@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Social Networks – Update Your Listing</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #f4f4f4;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+      gap: 1.5rem;
+    }
+
+    /* ── Tab toggle ── */
+    .tab-bar {
+      display: flex;
+      background: #e0e0e0;
+      border-radius: 8px;
+      padding: 4px;
+      gap: 4px;
+      width: 100%;
+      max-width: 860px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px 0;
+      font-size: 13px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: transparent;
+      color: #777;
+      transition: background 0.15s, color 0.15s;
+      font-family: inherit;
+      letter-spacing: 0.02em;
+    }
+    .tab-btn.active {
+      background: #fff;
+      color: #1a1a1a;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    /* ── Panels ── */
+    .panel { display: none; width: 100%; max-width: 860px; }
+    .panel.active { display: block; }
+
+    /* ── Card ── */
+    .section-card {
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    /* ── Header ── */
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid #e8e8e8;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #1a1a1a;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      flex: 1;
+      text-align: center;
+    }
+    .header-btns { display: flex; gap: 8px; }
+
+    /* ── Body ── */
+    .modal-body { padding: 20px; }
+
+    /* ── Column headers ── */
+    .col-header {
+      font-size: 11px;
+      color: #999;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .col-headers-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr 120px 100px;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    /* ── Entry rows ── */
+    .entry-grid {
+      display: grid;
+      grid-template-columns: 200px 1fr 120px 100px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .network-label {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 7px 10px;
+      color: #1a1a1a;
+      font-size: 16px;
+      width: 100%;
+      line-height: 1.5;
+    }
+    input.url-input {
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 16px;
+      width: 100%;
+      color: #1a1a1a;
+      background-color: #fff;
+      outline: none;
+      font-family: inherit;
+    }
+    input.url-input:focus { border-color: #e8521a; }
+    input.url-input.suppressed { background-color: #f2f2f2 !important; color: #aaa !important; }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-weight: 500;
+    }
+    .badge-active { background: #eaf6ee; color: #2a7a40; }
+    .badge-suppressed { background: #f2f2f2; color: #888; }
+
+    /* ── Add row ── */
+    .add-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 0.5px solid #e0e0e0;
+    }
+    .add-row-no-border {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    select.network-dropdown {
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      padding: 7px 10px;
+      font-size: 16px;
+      width: 200px;
+      background-color: #838383;
+      color: #fff;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    select.network-dropdown option { background: #fff; color: #1a1a1a; }
+    select.network-dropdown option:first-child { background: #838383; color: #fff; }
+
+    /* ── Suppressed row ── */
+    .suppressed-row { opacity: 0.6; }
+
+    /* ── Buttons ── */
+    button { font-family: inherit; cursor: pointer; }
+    .btn-pencil, .btn-close {
+      width: 34px; height: 34px;
+      font-size: 17px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-save {
+      width: 34px; height: 34px;
+      font-size: 20px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .btn-action {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-add {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tab bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('with-data')">With Data</button>
+    <button class="tab-btn" onclick="switchTab('empty-state')">Empty State</button>
+  </div>
+
+  <!-- ══════════════════════════════════
+       PANEL: With Data
+  ═══════════════════════════════════ -->
+  <div class="panel active" id="panel-with-data">
+    <div class="section-card">
+      <div class="modal-header">
+        <p class="section-title">Social Networks</p>
+        <div class="header-btns" id="hbtns-wd">
+          <button class="btn-pencil" id="pencil-wd" aria-label="Edit" onclick="enterEdit('wd')">
+            <i class="ti ti-pencil"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <div class="col-headers-grid">
+          <div class="col-header">Network</div>
+          <div class="col-header">URL</div>
+          <div class="col-header">Status</div>
+          <div class="col-header ac-wd" style="visibility:hidden;">Action</div>
+        </div>
+
+        <div id="entries-wd">
+
+          <div class="entry-grid" id="row-wd-facebook">
+            <div><div class="network-label">Facebook</div></div>
+            <div><input type="url" class="url-input" value="https://facebook.com/mybusiness" /></div>
+            <div><span class="badge badge-active"><i class="ti ti-circle-filled" style="font-size:8px;"></i> Active</span></div>
+            <div class="ac-wd" style="visibility:hidden;">
+              <button class="btn-action" onclick="toggleSuppress('wd','facebook')">Suppress</button>
+            </div>
+          </div>
+
+          <div class="entry-grid" id="row-wd-instagram">
+            <div><div class="network-label">Instagram</div></div>
+            <div><input type="url" class="url-input" value="https://instagram.com/mybusiness" /></div>
+            <div><span class="badge badge-active"><i class="ti ti-circle-filled" style="font-size:8px;"></i> Active</span></div>
+            <div class="ac-wd" style="visibility:hidden;">
+              <button class="btn-action" onclick="toggleSuppress('wd','instagram')">Suppress</button>
+            </div>
+          </div>
+
+          <div class="entry-grid suppressed-row" id="row-wd-linkedin">
+            <div><div class="network-label">LinkedIn</div></div>
+            <div><input type="url" class="url-input suppressed" value="https://linkedin.com/company/mybusiness" /></div>
+            <div><span class="badge badge-suppressed"><i class="ti ti-minus-circle" style="font-size:12px;"></i> Suppressed</span></div>
+            <div class="ac-wd" style="visibility:hidden;">
+              <button class="btn-action unsuppress" onclick="toggleSuppress('wd','linkedin')">Unsuppress</button>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="add-row" id="addrow-wd" style="display:none;">
+          <select class="network-dropdown" id="sel-wd" onchange="forceAllStyles()">
+            <option value="">Select a network…</option>
+            <option>X (formerly Twitter)</option>
+            <option>Bluesky</option>
+            <option>Flickr</option>
+            <option>Foursquare</option>
+            <option>Myspace</option>
+            <option>Nextdoor</option>
+            <option>Pinterest</option>
+            <option>Threads</option>
+            <option>TikTok</option>
+            <option>Tumblr</option>
+            <option>YouTube</option>
+          </select>
+          <button class="btn-add" id="addbtn-wd" onclick="addNetwork('wd')">
+            <i class="ti ti-plus" style="font-size:14px;"></i> Add Social Network Link
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════
+       PANEL: Empty State
+  ═══════════════════════════════════ -->
+  <div class="panel" id="panel-empty-state">
+    <div class="section-card">
+      <div class="modal-header">
+        <p class="section-title">Social Networks</p>
+        <div class="header-btns" id="hbtns-es">
+          <button class="btn-pencil" id="pencil-es" aria-label="Edit" onclick="enterEdit('es')">
+            <i class="ti ti-pencil"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-body" id="body-es" style="display:none;">
+        <div class="add-row-no-border">
+          <select class="network-dropdown" id="sel-es" onchange="forceAllStyles()">
+            <option value="">Select a network…</option>
+            <option>Facebook</option>
+            <option>X (formerly Twitter)</option>
+            <option>Bluesky</option>
+            <option>Flickr</option>
+            <option>Foursquare</option>
+            <option>Instagram</option>
+            <option>LinkedIn</option>
+            <option>Myspace</option>
+            <option>Nextdoor</option>
+            <option>Pinterest</option>
+            <option>Threads</option>
+            <option>TikTok</option>
+            <option>Tumblr</option>
+            <option>YouTube</option>
+          </select>
+          <button class="btn-add" id="addbtn-es" onclick="addNetwork('es')">
+            <i class="ti ti-plus" style="font-size:14px;"></i> Add Social Network Link
+          </button>
+        </div>
+        <div id="entries-es"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* ── Tab switch ── */
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach(function(btn, i) {
+      btn.classList.toggle('active', (i === 0 && tab === 'with-data') || (i === 1 && tab === 'empty-state'));
+    });
+    document.getElementById('panel-with-data').classList.toggle('active', tab === 'with-data');
+    document.getElementById('panel-empty-state').classList.toggle('active', tab === 'empty-state');
+    forceAllStyles();
+  }
+
+  /* ── Force styles ── */
+  function forceAllStyles() {
+    /* Pencil buttons */
+    ['pencil-wd','pencil-es'].forEach(function(id) {
+      var btn = document.getElementById(id);
+      if (!btn) return;
+      btn.style.setProperty('border','2px solid #999','important');
+      btn.style.setProperty('background-color','#fff','important');
+      btn.style.setProperty('color','#999','important');
+    });
+    /* Close buttons */
+    document.querySelectorAll('.btn-close').forEach(function(btn) {
+      btn.style.setProperty('border','2px solid #999','important');
+      btn.style.setProperty('background-color','#fff','important');
+      btn.style.setProperty('color','#999','important');
+    });
+    /* Save buttons */
+    document.querySelectorAll('.btn-save').forEach(function(btn) {
+      btn.style.setProperty('background-color','#e8521a','important');
+      btn.style.setProperty('color','#fff','important');
+      btn.style.setProperty('border','none','important');
+    });
+    /* Action buttons */
+    document.querySelectorAll('.btn-action').forEach(function(btn) {
+      if (btn.classList.contains('unsuppress')) {
+        btn.style.setProperty('background-color','#fff','important');
+        btn.style.setProperty('color','#e8521a','important');
+        btn.style.setProperty('border','1.5px solid #e8521a','important');
+      } else {
+        btn.style.setProperty('background-color','#e8521a','important');
+        btn.style.setProperty('color','#fff','important');
+        btn.style.setProperty('border','none','important');
+      }
+    });
+    /* Add buttons */
+    document.querySelectorAll('.btn-add').forEach(function(btn) {
+      btn.style.setProperty('background-color','#e8521a','important');
+      btn.style.setProperty('color','#fff','important');
+      btn.style.setProperty('border','none','important');
+    });
+    /* Dropdowns */
+    document.querySelectorAll('.network-dropdown').forEach(function(sel) {
+      sel.style.setProperty('background-color','#838383','important');
+      sel.style.setProperty('color','#fff','important');
+    });
+    /* URL inputs */
+    document.querySelectorAll('input.url-input').forEach(function(input) {
+      var row = input.closest('.entry-grid');
+      var suppressed = row && row.classList.contains('suppressed-row');
+      input.style.setProperty('background-color', suppressed ? '#f2f2f2' : '#fff', 'important');
+      input.style.setProperty('color', suppressed ? '#aaa' : '#1a1a1a', 'important');
+    });
+  }
+
+  /* ── Enter edit mode ── */
+  function enterEdit(scope) {
+    document.getElementById('hbtns-' + scope).innerHTML =
+      '<button class="btn-close" aria-label="Close" onclick="exitEdit(\'' + scope + '\')"><i class="ti ti-x"></i></button>' +
+      '<button class="btn-save" aria-label="Save"><i class="ti ti-device-floppy"></i></button>';
+
+    if (scope === 'wd') {
+      document.querySelectorAll('.ac-wd').forEach(function(el) { el.style.visibility = 'visible'; });
+      document.getElementById('addrow-wd').style.display = 'flex';
+    } else {
+      document.getElementById('body-es').style.display = 'block';
+    }
+    forceAllStyles();
+  }
+
+  /* ── Exit edit mode ── */
+  function exitEdit(scope) {
+    document.getElementById('hbtns-' + scope).innerHTML =
+      '<button class="btn-pencil" id="pencil-' + scope + '" aria-label="Edit" onclick="enterEdit(\'' + scope + '\')"><i class="ti ti-pencil"></i></button>';
+
+    if (scope === 'wd') {
+      document.querySelectorAll('.ac-wd').forEach(function(el) { el.style.visibility = 'hidden'; });
+      document.getElementById('addrow-wd').style.display = 'none';
+    } else {
+      document.getElementById('body-es').style.display = 'none';
+    }
+    forceAllStyles();
+  }
+
+  /* ── Add network ── */
+  function addNetwork(scope) {
+    var sel = document.getElementById('sel-' + scope);
+    if (!sel.value) return;
+    var name = sel.value;
+    var key = name.toLowerCase().replace(/[^a-z0-9]/g, '-');
+    var container = document.getElementById('entries-' + scope);
+
+    /* Add column headers for empty state on first entry */
+    if (scope === 'es' && !container.querySelector('.col-headers-grid')) {
+      var headers = document.createElement('div');
+      headers.className = 'col-headers-grid';
+      headers.style.marginTop = '14px';
+      headers.style.paddingTop = '14px';
+      headers.style.borderTop = '0.5px solid #e0e0e0';
+      headers.innerHTML =
+        '<div class="col-header">Network</div>' +
+        '<div class="col-header">URL</div>' +
+        '<div class="col-header">Status</div>' +
+        '<div class="col-header">Action</div>';
+      container.appendChild(headers);
+    }
+
+    var row = document.createElement('div');
+    row.id = 'row-' + scope + '-' + key;
+    row.className = 'entry-grid';
+    row.innerHTML =
+      '<div><div class="network-label">' + name + '</div></div>' +
+      '<div><input type="url" class="url-input" placeholder="https://" /></div>' +
+      '<div><span class="badge badge-active"><i class="ti ti-circle-filled" style="font-size:8px;"></i> Active</span></div>' +
+      '<div><button class="btn-action" onclick="toggleSuppress(\'' + scope + '\',\'' + key + '\')">Suppress</button></div>';
+    container.appendChild(row);
+
+    var opt = Array.from(sel.options).find(function(o) { return o.text === name; });
+    if (opt) opt.remove();
+    sel.value = '';
+    forceAllStyles();
+  }
+
+  /* ── Toggle suppress ── */
+  function toggleSuppress(scope, key) {
+    var row = document.getElementById('row-' + scope + '-' + key);
+    if (!row) return;
+    var suppressed = row.classList.contains('suppressed-row');
+    var badge = row.querySelector('.badge');
+    var btn = row.querySelector('.btn-action');
+    var input = row.querySelector('input.url-input');
+
+    if (suppressed) {
+      row.classList.remove('suppressed-row');
+      input.classList.remove('suppressed');
+      badge.className = 'badge badge-active';
+      badge.innerHTML = '<i class="ti ti-circle-filled" style="font-size:8px;"></i> Active';
+      btn.textContent = 'Suppress';
+      btn.classList.remove('unsuppress');
+    } else {
+      row.classList.add('suppressed-row');
+      input.classList.add('suppressed');
+      badge.className = 'badge badge-suppressed';
+      badge.innerHTML = '<i class="ti ti-minus-circle" style="font-size:12px;"></i> Suppressed';
+      btn.textContent = 'Unsuppress';
+      btn.classList.add('unsuppress');
+    }
+    btn.setAttribute('onclick', "toggleSuppress('" + scope + "','" + key + "')");
+    forceAllStyles();
+  }
+
+  document.addEventListener('DOMContentLoaded', forceAllStyles);
+  setTimeout(forceAllStyles, 100);
+  setTimeout(forceAllStyles, 500);
+</script>
+</body>
+</html>
